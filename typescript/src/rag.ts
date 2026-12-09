@@ -10,6 +10,7 @@ import type { Embedder, Gerador } from './provedores.js'
 const RAIZ = resolve(fileURLToPath(import.meta.url), '../../..')
 export const PASTA_CORPUS = join(RAIZ, 'corpus')
 export const ARQUIVO_SQL = join(RAIZ, 'sql', '0001_rag.sql')
+export const ARQUIVO_SQL_PERMISSOES = join(RAIZ, 'sql', '0002_permissoes.sql')
 export const ARQUIVO_PERGUNTAS = join(RAIZ, 'avaliacao', 'perguntas.jsonl')
 
 export const SISTEMA = `Você responde perguntas usando SOMENTE os trechos de documentos fornecidos.
@@ -63,10 +64,17 @@ export interface Resposta {
 export async function responder(
   pergunta: string,
   deps: { embedder: Embedder; gerador: Gerador; armazenamento: Armazenamento },
-  opcoes: { colecao?: string; k?: number; similaridadeMinima?: number } = {},
+  opcoes: { colecao?: string; k?: number; similaridadeMinima?: number; usuarioId?: string } = {},
 ): Promise<Resposta> {
   const vetor = await deps.embedder.embedPergunta(pergunta)
-  let trechos = await deps.armazenamento.buscar(opcoes.colecao ?? 'manual', deps.embedder.nome, pergunta, vetor, opcoes.k ?? 4)
+  let trechos = await deps.armazenamento.buscar(
+    opcoes.colecao ?? 'manual',
+    deps.embedder.nome,
+    pergunta,
+    vetor,
+    opcoes.k ?? 4,
+    opcoes.usuarioId,
+  )
   if (opcoes.similaridadeMinima !== undefined) trechos = trechos.filter((a) => a.score >= opcoes.similaridadeMinima!)
   const prompt = montarPrompt(pergunta, trechos)
   return { pergunta, trechos, prompt, texto: await deps.gerador.gerar(SISTEMA, prompt) }

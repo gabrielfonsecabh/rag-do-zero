@@ -1,6 +1,6 @@
 # RAG do zero
 
-**Aprenda RAG construindo um.** Uma trilha em português, em 7 lições, com código que roda em cada passo: do embedding feito à mão até um RAG em produção com Postgres e pgvector.
+**Aprenda RAG construindo um.** Uma trilha em português, em 8 lições, com código que roda em cada passo: do embedding feito à mão até um RAG em produção com Postgres, pgvector e permissão por pessoa.
 
 RAG (geração aumentada por recuperação) é como se faz um modelo de linguagem responder com base nos **seus** documentos: manuais, políticas, contratos, base de conhecimento. Em vez de responder de memória, o modelo recebe os trechos certos junto com a pergunta e responde lendo, citando a fonte.
 
@@ -20,6 +20,7 @@ RAG (geração aumentada por recuperação) é como se faz um modelo de linguage
 | 05 | [Geração com contexto](trilha/05-geracao.md) | `05_rag_completo.py` |
 | 06 | [Avaliação](trilha/06-avaliacao.md) | `06_avaliacao.py` |
 | 07 | [Produção com Postgres e pgvector](trilha/07-producao.md) | `07_pgvector.py` e o app em `typescript/` |
+| 08 | [Quem pode ver o quê](trilha/08-permissoes.md) | `08_permissoes.py` |
 
 A base de exemplo é o manual de uma empresa fictícia (`corpus/`), com perguntas de avaliação em `avaliacao/perguntas.jsonl`. Troque pelos seus documentos quando quiser: qualquer `.md` ou `.txt` na pasta.
 
@@ -52,7 +53,7 @@ npm run avaliar                               # acerto@k e MRR
 npm run servidor                              # POST http://localhost:3000/perguntar
 ```
 
-Com `DATABASE_URL` definido, o app grava e busca no Postgres com pgvector (lição 07) em vez do arquivo local.
+Com `DATABASE_URL` definido, o app grava e busca no Postgres com pgvector (lição 07) em vez do arquivo local. Com `USUARIO_ID`, a busca passa a respeitar a permissão da lição 08.
 
 ## Trocar de modelo
 
@@ -94,8 +95,9 @@ python licoes/05_rag_completo.py "Qual o limite de hospedagem?"
 ```
 corpus/          documentos de exemplo (empresa fictícia)
 avaliacao/       perguntas com a fonte esperada
-trilha/          as 7 lições em texto
-sql/             esquema do Postgres + pgvector, com busca híbrida
+trilha/          as 8 lições em texto
+sql/             esquema do Postgres + pgvector, busca híbrida e permissão
+exemplos/        documentos da lição 08, fora do corpus de avaliação
 python/
   rag/           o pacote: provedores, chunking, índice, pipeline, avaliação, postgres
   licoes/        um script executável por lição
@@ -113,6 +115,13 @@ cd typescript && npm test && npm run typecheck
 ```
 
 Os testes usam o embedder de brinquedo e chamadas simuladas às APIs, então rodam sem internet e sem chave.
+
+A prova da lição 08 precisa de Postgres com pgvector. Sem `DATABASE_URL`, esse teste é pulado:
+
+```bash
+cd python
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres pytest tests/test_permissoes.py
+```
 
 ## Contribuindo
 

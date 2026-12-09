@@ -41,6 +41,6 @@ A busca semântica entende sinônimos, mas se confunde com termos exatos: o cód
 ## Lista para colocar no ar
 
 - **Atualização:** ao mudar um documento, apague os trechos dele e indexe de novo. Guarde uma data ou um hash do arquivo para saber o que mudou.
-- **Permissão:** se nem todo mundo pode ver todo documento, filtre na busca (por exemplo uma coluna de empresa ou de área com Row Level Security no Supabase). Nunca confie no prompt para esconder informação.
+- **Permissão:** se nem todo mundo pode ver todo documento, filtre na busca, antes de o trecho chegar ao modelo. A [lição 08](08-permissoes.md) faz isso com empresa, área e Row Level Security. Nunca confie no prompt para esconder informação.
 - **Custos:** com API paga, o custo de indexar é pago uma vez; o de perguntar, a cada pergunta. Guarde em cache as perguntas repetidas.
 - **Registro:** grave a pergunta, os trechos que vieram e a resposta. É assim que você descobre as perguntas que o sistema erra e aumenta o conjunto de avaliação.
